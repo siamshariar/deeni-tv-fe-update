@@ -535,7 +535,6 @@ export function formatTime(seconds: number): string {
   return `0:${secs.toString().padStart(2, '0')}`
 }
 
- */
 export function getAdjustedLiveSeekTime(
   serverSeekTo: number,
   programDuration: number,
