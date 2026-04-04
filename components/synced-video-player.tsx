@@ -829,7 +829,7 @@ export function SyncedVideoPlayer({
       //   })
       // } else 
         
-      if (isPrimedRef.current) {
+      if (isIOS && isPrimedRef.current) {
         // ── iOS fast-path: REUSE the primed player — do NOT destroy it ────────
         // The primed YT.Player already has iOS's audio-unlock context from the
         // synchronous unmuteAndResume() call in handleFirstTimeStart.  Calling
@@ -991,7 +991,7 @@ export function SyncedVideoPlayer({
     } finally {
       isStreamLoadingRef.current = false
     }
-  }, [isLoading, playerReady, isPrimedRef, volume, initializePlayer, loadVideo, seekTo, play, setYouTubeVolume, setYouTubeMuted, onChannelChange, onStartClick, getDuration, fetchFromBrowserAPI, notifyParentScheduleChange])
+  }, [isLoading, playerReady, isIOS, isPrimedRef, volume, initializePlayer, loadVideo, seekTo, play, setYouTubeVolume, setYouTubeMuted, onChannelChange, onStartClick, getDuration, fetchFromBrowserAPI, notifyParentScheduleChange])
 
   const handleFirstTimeStart = useCallback(async () => {
     // ── Step 0 (synchronous — MUST be first, before any await) ──────────────
@@ -1495,18 +1495,6 @@ export function SyncedVideoPlayer({
     }, 3000)
   }, [])
 
-  useEffect(() => {
-    const el = playerRef.current
-    if (el) {
-      el.addEventListener('mousemove', handleActivity)
-      el.addEventListener('touchstart', handleActivity)
-      return () => {
-        el.removeEventListener('mousemove', handleActivity)
-        el.removeEventListener('touchstart', handleActivity)
-      }
-    }
-  }, [handleActivity])
-
   const getVolumeIcon = () => {
     if (isMuted || volume === 0) return <VolumeX className={isMobile ? 'h-3.5 w-3.5' : 'h-5 w-5'} />
     if (volume < 30) return <Volume className={isMobile ? 'h-3.5 w-3.5' : 'h-5 w-5'} />
@@ -1523,7 +1511,12 @@ export function SyncedVideoPlayer({
         isTablet ? 'w-[90vw]' :
         'w-full'
       }`}>
-                <IframePlayer containerRef={youtubeContainerRef} iframeVisible={iframeVisible}>
+                <IframePlayer
+                  containerRef={youtubeContainerRef}
+                  iframeVisible={iframeVisible}
+                  wrapperRef={playerRef}
+                  onUserActivity={handleActivity}
+                >
           {/* YouTube iframe container is rendered by IframePlayer.
               IframePlayer manages opacity (iframeVisible) and pointer-events.
               Child overlays are layered on top. */}
